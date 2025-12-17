@@ -2,10 +2,20 @@ from flask import Flask, render_template, request, redirect, url_for, session
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import text
 import sqlite3
+# [MODIFIED BY MEUTYA]
 from functools import wraps
+# [MODIFIED BY MUTIA/ARA]
+from flask_wtf.csrf import CSRFProtect
+
 
 app = Flask(__name__)
-app.secret_key = "supersecret123"
+# [MODIFIED BY MEUTYA]
+# app.secret_key = "supersecret123" -> tidak digunakan lagi karena menggunakan CSRF
+# [MODIFIED BY MUTIA/ARA]   
+app.config['SECRET_KEY'] = 'supersecret123'
+csrf = CSRFProtect()
+csrf.init_app(app)
+
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///students.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db = SQLAlchemy(app)
@@ -14,6 +24,7 @@ db = SQLAlchemy(app)
 #   DATABASE MODELS
 # ============================
 
+# [MODIFIED BY MEUTYA]
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(100), unique=True, nullable=False)
@@ -32,6 +43,7 @@ class Student(db.Model):
 #   LOGIN REQUIRED DECORATOR
 # ============================
 
+# [MODIFIED BY MEUTYA]
 def login_required(f):
     @wraps(f)
     def wrapper(*args, **kwargs):
@@ -44,6 +56,7 @@ def login_required(f):
 #   AUTH ROUTES
 # ============================
 
+# [MODIFIED BY MEUTYA]
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
@@ -59,7 +72,7 @@ def register():
 
     return render_template('register.html')
 
-
+# [MODIFIED BY MEUTYA]
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
@@ -79,7 +92,7 @@ def login():
 
     return render_template('login.html')
 
-
+# [MODIFIED BY MEUTYA]
 @app.route('/logout')
 @login_required
 def logout():
@@ -92,6 +105,7 @@ def logout():
 # ============================
 
 @app.route('/')
+# [MODIFIED BY MEUTYA]
 @login_required
 def index():
 
@@ -100,6 +114,7 @@ def index():
 
 
 @app.route('/add', methods=['POST'])
+# [MODIFIED BY MEUTYA]
 @login_required
 def add_student():
 
@@ -110,25 +125,33 @@ def add_student():
     connection = sqlite3.connect('instance/students.db')
     cursor = connection.cursor()
 
-    query = f"INSERT INTO student (name, age, grade) VALUES ('{name}', {age}, '{grade}')"
-    cursor.execute(query)
+    # [MODIFIED BY HANAH] [MODIFIED BY FATIK]
+    query = "INSERT INTO student (name, age, grade) VALUES (?, ?, ?)"
+    cursor.execute(query, (name, int(age), grade))
     connection.commit()
     connection.close()
 
     return redirect(url_for('index'))
 
 
-@app.route('/delete/<string:id>', methods=['POST'])
+# [MODIFIED BY MUTIA/ARA]
+@app.route('/delete/<int:id>', methods=['POST'])
+# [MODIFIED BY MEUTYA]
 @login_required
 def delete_student(id):
 
-    db.session.execute(text(f"DELETE FROM student WHERE id={id}"))
+    # [MODIFIED BY FATIK]
+    db.session.execute(
+        text("DELETE FROM student WHERE id = :id"),
+        {"id": int(id)}
+    )
     db.session.commit()
 
     return redirect(url_for('index'))
 
 
 @app.route('/edit/<int:id>', methods=['GET', 'POST'])
+# [MODIFIED BY MEUTYA]
 @login_required
 def edit_student(id):
 
@@ -137,16 +160,14 @@ def edit_student(id):
         age = request.form['age']
         grade = request.form['grade']
 
-        db.session.execute(
-            text(f"UPDATE student SET name='{name}', age={age}, grade='{grade}' WHERE id={id}")
-        )
+        # [MODIFIED BY FATIK]
+        db.session.execute(text("UPDATE student SET name = :name, age = :age, grade = :grade WHERE id = :id"), {"name": name, "age": int(age), "grade": grade, "id": int(id)}) 
         db.session.commit()
 
         return redirect(url_for('index'))
     else:
-        student = db.session.execute(
-            text(f"SELECT * FROM student WHERE id={id}")
-        ).fetchone()
+        # [MODIFIED BY FATIK]
+        student = db.session.execute(text("SELECT * FROM student WHERE id = :id"), {"id": int(id)}).fetchone()
 
         return render_template('edit.html', student=student)
 

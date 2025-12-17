@@ -1,19 +1,87 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
+
 <head>
-    <meta charset="UTF-8">
     <title>Edit Student</title>
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            font-family: Arial;
+            background: #f2f2f2;
+            padding: 40px;
+        }
+
+        .box {
+            width: 400px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px #ccc;
+        }
+
+        h3 {
+            text-align: center;
+        }
+
+        .old-data {
+            background: #f9f9f9;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 93%;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            background: #0d602f;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        a {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            text-decoration: none;
+            color: #3498db;
+        }
+    </style>
 </head>
+
 <body>
-    <div class="container mt-5">
-        <h1>Edit Student</h1>
+
+    <div class="box">
+        <h3>Edit Student</h3>
+
+        <div class="old-data">
+            <strong>Current Data:</strong><br>
+            Name : {{ student.name }} <br>
+            Age : {{ student.age }} <br>
+            Grade : {{ student.grade }}
+        </div>
+
+        
         <form method="POST">
+            <!-- [MODIFIED BY MUTIA/ARA] -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"> 
             <input type="text" name="name" value="{{ student.name }}" required>
             <input type="number" name="age" value="{{ student.age }}" required>
             <input type="text" name="grade" value="{{ student.grade }}" required>
-            <button type="submit" class="btn btn-primary">Update</button>
+
+            <button type="submit">Update</button>
         </form>
-    </div>
+        <div style="text-align:center; margin-top:15px;">
+            <a href="/">Back to Home</a>
+        </div>
 </body>
+
 </html>

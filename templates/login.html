@@ -1,3 +1,4 @@
+<!-- [MODIFIED BY MEUTYA] -->
 <!DOCTYPE html>
 <html>
 <head>
@@ -12,19 +13,22 @@
             border-radius: 8px;
             box-shadow: 0 0 8px #ccc;
         }
-        input, button {
-            width: 100%;
+        input {
+            width: 93%;
             padding: 10px;
             margin-top: 10px;
         }
         button {
-            background: #3498db;
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            background: #0d602f;
             color: white;
             border: none;
             cursor: pointer;
         }
-        .error { color: red; margin-top: 10px; text-align:center; }
         a { text-decoration: none; color:#3498db; }
+        .error { color: red; margin-top: 10px; text-align:center; }
     </style>
 </head>
 <body>
@@ -33,6 +37,8 @@
     <h3>Login</h3>
 
     <form method="POST">
+        <!-- [MODIFIED BY MUTIA/ARA] -->
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"> 
         <input type="text" name="username" placeholder="Username" required>
 
         <input type="password" name="password" placeholder="Password" required>
